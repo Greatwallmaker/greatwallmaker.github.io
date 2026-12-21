@@ -1,4 +1,5 @@
 // Interactive National Great Wall Pathology Thematic Map (Leaflet Canvas, 5,865 official segments)
+// Supports ultra-fast domestic Gaode basemaps (auto WGS-84 -> GCJ-02 zero-offset), Esri WGS-84, and 0ms Offline mode.
 
 const P_CODES = ["D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "A1"];
 const P_LABELS = {
@@ -48,31 +49,71 @@ const HOTSPOTS = [
 
 const BASEMAPS = [
   {
+    id: "gaode_vec",
+    crs: "gcj02",
+    softFilter: true,
+    zh: "高德浅色(秒开)", en: "Gaode Light (Fast)",
+    url: "https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}",
+    subdomains: "1234",
+    attr: "&copy; 高德地图 (自动 GCJ-02 对齐)"
+  },
+  {
+    id: "gaode_sat",
+    crs: "gcj02",
+    zh: "高德卫星(秒开)", en: "Gaode Sat (Fast)",
+    url: "https://webst0{s}.is.autonavi.com/appmaptile?style=6&x={x}&y={y}&z={z}",
+    refUrl: "https://webst0{s}.is.autonavi.com/appmaptile?style=8&x={x}&y={y}&z={z}",
+    subdomains: "1234",
+    attr: "&copy; 高德影像 (自动 GCJ-02 对齐)"
+  },
+  {
     id: "esri_gray",
-    zh: "浅灰学术底图", en: "Light Academic",
+    crs: "wgs84",
+    zh: "Esri 浅灰", en: "Esri Light",
     url: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
     refUrl: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}",
-    attr: "Tiles &copy; Esri"
+    attr: "Tiles &copy; Esri (WGS-84)"
   },
   {
-    id: "esri_sat",
-    zh: "高清卫星影像", en: "Satellite Imagery",
-    url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-    attr: "Imagery &copy; Esri"
-  },
-  {
-    id: "esri_topo",
-    zh: "地形山脊图", en: "Terrain Relief",
-    url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
-    attr: "Tiles &copy; Esri"
-  },
-  {
-    id: "carto_light",
-    zh: "Carto 极简图", en: "Carto Positron",
-    url: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
-    attr: "&copy; OpenStreetMap &copy; CARTO"
+    id: "offline_clean",
+    crs: "wgs84",
+    zh: "纯白极速(离线)", en: "Offline Canvas (0ms)",
+    offline: true,
+    attr: "Pure Local Vector (0 ms)"
   }
 ];
+
+/* Exact standard WGS-84 -> GCJ-02 transform for zero-offset Gaode alignment */
+const PI = Math.PI, A_AXIS = 6378245.0, EE = 0.00669342162296594323;
+function _tLat(x, y) {
+  let r = -100 + 2 * x + 3 * y + 0.2 * y * y + 0.1 * x * y + 0.2 * Math.sqrt(Math.abs(x));
+  r += (20 * Math.sin(6 * x * PI) + 20 * Math.sin(2 * x * PI)) * 2 / 3;
+  r += (20 * Math.sin(y * PI) + 40 * Math.sin(y / 3 * PI)) * 2 / 3;
+  r += (160 * Math.sin(y / 12 * PI) + 320 * Math.sin(y * PI / 30)) * 2 / 3;
+  return r;
+}
+function _tLon(x, y) {
+  let r = 300 + x + 2 * y + 0.1 * x * x + 0.1 * x * y + 0.1 * Math.sqrt(Math.abs(x));
+  r += (20 * Math.sin(6 * x * PI) + 20 * Math.sin(2 * x * PI)) * 2 / 3;
+  r += (20 * Math.sin(x * PI) + 40 * Math.sin(x / 3 * PI)) * 2 / 3;
+  r += (150 * Math.sin(x / 12 * PI) + 300 * Math.sin(x / 30 * PI)) * 2 / 3;
+  return r;
+}
+function wgsToGcj(lat, lon) {
+  const dLat = _tLat(lon - 105.0, lat - 35.0);
+  const dLon = _tLon(lon - 105.0, lat - 35.0);
+  const radLat = lat / 180.0 * PI;
+  let magic = Math.sin(radLat);
+  magic = 1 - EE * magic * magic;
+  const sqrtMagic = Math.sqrt(magic);
+  return [
+    +(lat + (dLat * 180.0) / ((A_AXIS * (1 - EE)) / (magic * sqrtMagic) * PI)).toFixed(5),
+    +(lon + (dLon * 180.0) / (A_AXIS / sqrtMagic * Math.cos(radLat) * PI)).toFixed(5)
+  ];
+}
+function convertLinesToGcj(lines) {
+  return lines.map(ls => ls.map(([lat, lon]) => wgsToGcj(lat, lon)));
+}
 
 function probColor(v) {
   if (v == null || Number.isNaN(v)) return "#cbd5e1";
@@ -87,8 +128,9 @@ function probColor(v) {
 function createMapController() {
   const mState = {
     lang: "zh",
-    layer: "dominant", // "dominant" | "tier" | "D1".."A1"
-    basemap: "esri_gray",
+    layer: "dominant",
+    basemap: "gaode_vec",
+    crs: "gcj02",
     prov: "all",
     mat: "all",
     search: "",
@@ -101,12 +143,16 @@ function createMapController() {
     tileGroup: null,
     vectorGroup: null,
     highlightLayer: null,
-    lineMap: new Map(), // id -> L.Polyline
+    lineMap: new Map(),
   };
 
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const T = (o) => (typeof o === "string" ? o : o?.[mState.lang] ?? o?.zh ?? "");
+
+  function getCoords(rec) {
+    return mState.crs === "gcj02" ? rec.g_gcj : rec.g;
+  }
 
   function getStrokeColor(rec) {
     if (mState.layer === "dominant") return DOM_COLORS[rec.dm] || "#94a3b8";
@@ -125,20 +171,42 @@ function createMapController() {
 
   function currentWeight(isObs) {
     const z = mState.map ? mState.map.getZoom() : 5;
-    const base = z >= 10 ? 5.2 : z >= 8 ? 3.8 : z >= 6 ? 3.0 : 2.4;
+    const base = z >= 10 ? 5.2 : z >= 8 ? 3.8 : z >= 6 ? 3.2 : 2.6;
     return isObs ? base : Math.max(1.4, base - 1.0);
   }
 
   function setBasemap(id) {
-    mState.basemap = id;
-    if (!mState.map) return;
-    if (mState.tileGroup) mState.tileGroup.clearLayers();
     const bm = BASEMAPS.find(b => b.id === id) || BASEMAPS[0];
-    L.tileLayer(bm.url, { attribution: bm.attr, maxZoom: 18 }).addTo(mState.tileGroup);
-    if (bm.refUrl) {
-      L.tileLayer(bm.refUrl, { maxZoom: 18, opacity: 0.78 }).addTo(mState.tileGroup);
+    const prevCrs = mState.crs;
+    mState.basemap = bm.id;
+    mState.crs = bm.crs;
+    if (!mState.map) return;
+
+    if (mState.tileGroup) mState.tileGroup.clearLayers();
+    const mapEl = $("#gw-leaflet-map");
+    mapEl.classList.toggle("gaode-soft", Boolean(bm.softFilter));
+    mapEl.classList.toggle("offline-grid", Boolean(bm.offline));
+
+    if (!bm.offline) {
+      const opts = { attribution: bm.attr, maxZoom: 18 };
+      if (bm.subdomains) opts.subdomains = bm.subdomains;
+      L.tileLayer(bm.url, opts).addTo(mState.tileGroup);
+      if (bm.refUrl) {
+        const ropts = { maxZoom: 18, opacity: 0.78 };
+        if (bm.subdomains) ropts.subdomains = bm.subdomains;
+        L.tileLayer(bm.refUrl, ropts).addTo(mState.tileGroup);
+      }
     }
-    $$("#map-basemaps button").forEach(b => b.classList.toggle("active", b.dataset.bm === id));
+
+    $$("#map-basemaps button").forEach(b => b.classList.toggle("active", b.dataset.bm === bm.id));
+
+    // Seamlessly swap WGS-84 <-> GCJ-02 vector coordinates when CRS changes
+    if (mState.loaded && prevCrs !== mState.crs) {
+      mState.vectorGroup.eachLayer(poly => {
+        if (poly._rec) poly.setLatLngs(getCoords(poly._rec));
+      });
+      if (mState.selectedRec) drawHighlight(mState.selectedRec);
+    }
   }
 
   function renderControls() {
@@ -170,10 +238,12 @@ function createMapController() {
       const h = HOTSPOTS[Number(btn.dataset.hs)];
       if (!mState.map) return;
       if (h.bounds) mState.map.fitBounds(h.bounds, { padding: [24, 24] });
-      else mState.map.setView(h.center, h.zoom, { animate: true });
+      else {
+        const pt = mState.crs === "gcj02" ? wgsToGcj(h.center[0], h.center[1]) : h.center;
+        mState.map.setView(pt, h.zoom, { animate: true });
+      }
     });
 
-    // Dropdowns
     const provEl = $("#map-prov");
     const provs = ["河北省", "甘肃省", "内蒙古自治区", "辽宁省", "山西省", "陕西省", "宁夏回族自治区", "北京市", "天津市"];
     const provEn = {
@@ -221,7 +291,6 @@ function createMapController() {
     let visCount = 0, obsCount = 0, kmSum = 0;
     const bounds = [];
 
-    // Draw masked/unobservable first so high-signal observable lines stay cleanly on top!
     const filtered = mState.records.filter(matchesFilter);
     filtered.sort((a, b) => Number(isObservable(a)) - Number(isObservable(b)));
 
@@ -230,12 +299,12 @@ function createMapController() {
       kmSum += rec.km;
       const obs = isObservable(rec);
       if (obs) obsCount++;
-      const color = getStrokeColor(rec);
-      const poly = L.polyline(rec.g, {
+      const coords = getCoords(rec);
+      const poly = L.polyline(coords, {
         renderer: mState.canvasRenderer,
-        color,
+        color: getStrokeColor(rec),
         weight: currentWeight(obs),
-        opacity: obs ? 0.92 : 0.45,
+        opacity: obs ? 0.94 : 0.45,
         lineCap: "round",
         lineJoin: "round",
       });
@@ -250,7 +319,7 @@ function createMapController() {
       });
       poly.addTo(mState.vectorGroup);
       mState.lineMap.set(rec.id, poly);
-      if (autoFit && rec.g[0]?.[0]) bounds.push(rec.g[0][0]);
+      if (autoFit && coords[0]?.[0]) bounds.push(coords[0][0]);
     }
 
     $("#map-stats-pill").textContent = mState.lang === "zh"
@@ -280,7 +349,7 @@ function createMapController() {
       poly.setStyle({
         color: getStrokeColor(rec),
         weight: currentWeight(obs),
-        opacity: obs ? 0.92 : 0.42,
+        opacity: obs ? 0.94 : 0.42,
       });
     });
     $("#map-stats-pill").textContent = mState.lang === "zh"
@@ -302,7 +371,7 @@ function createMapController() {
   function drawHighlight(rec) {
     if (!mState.map) return;
     if (mState.highlightLayer) mState.map.removeLayer(mState.highlightLayer);
-    mState.highlightLayer = L.polyline(rec.g, {
+    mState.highlightLayer = L.polyline(getCoords(rec), {
       color: "#0f172a",
       weight: 7,
       opacity: 0.95,
@@ -313,9 +382,9 @@ function createMapController() {
   function selectSegment(rec, zoomTo = false) {
     mState.selectedRec = rec;
     drawHighlight(rec);
-    if (zoomTo && mState.map && rec.g.length) {
-      const pts = rec.g.flat();
-      mState.map.fitBounds(L.latLngBounds(pts), { padding: [60, 60], maxZoom: 13 });
+    if (zoomTo && mState.map) {
+      const pts = getCoords(rec).flat();
+      if (pts.length) mState.map.fitBounds(L.latLngBounds(pts), { padding: [60, 60], maxZoom: 13 });
     }
     renderInspector();
   }
@@ -350,7 +419,6 @@ function createMapController() {
       const list = filteredList || mState.records.filter(matchesFilter);
       const totalKm = list.reduce((a, r) => a + r.km, 0);
       const obs = list.filter(r => r.tr >= 1 && r.tr <= 5);
-      // Sample 3 iconic segments to let visitors click straight in
       const samples = [
         mState.records.find(r => r.nm.includes("金山岭")) || mState.records.find(r => r.pv === "河北省" && r.tr === 1),
         mState.records.find(r => r.pv === "甘肃省" && r.tr === 1 && r.p[4] > 0.7),
@@ -362,8 +430,8 @@ function createMapController() {
           <span class="mini-tag">${mState.lang === "zh" ? "交互专题浏览器" : "INTERACTIVE ATLAS"}</span>
           <h4>${mState.lang === "zh" ? "点击地图上任意长城段查看 9 类病害画像" : "Click Any Great Wall Section on the Map"}</h4>
           <p>${mState.lang === "zh"
-            ? `当前筛选范围包含 <strong>${list.length.toLocaleString()} 段</strong>（总长 <strong>${totalKm.toFixed(0)} km</strong>，有效实景推断 ${obs.length.toLocaleString()} 段）。支持切换 9 类病害、底图及省/材质筛选。`
-            : `Showing <strong>${list.length.toLocaleString()} sections</strong> (<strong>${totalKm.toFixed(0)} km</strong>, ${obs.length.toLocaleString()} with visual inference). Switch layers, basemaps, or click a section below.`}</p>
+            ? `当前筛选范围包含 <strong>${list.length.toLocaleString()} 段</strong>（总长 <strong>${totalKm.toFixed(0)} km</strong>，有效实景推断 ${obs.length.toLocaleString()} 段）。支持切换高德极速底图/卫星图、9 类病害与省/材质筛选。`
+            : `Showing <strong>${list.length.toLocaleString()} sections</strong> (<strong>${totalKm.toFixed(0)} km</strong>, ${obs.length.toLocaleString()} with visual inference). Switch layers, fast basemaps, or click a section below.`}</p>
           <div class="ins-quick-title">${mState.lang === "zh" ? "或点此直达典型案例：" : "Or jump to a representative section:"}</div>
           <div class="ins-samples">
             ${samples.map(s => `
@@ -447,7 +515,7 @@ function createMapController() {
       center: [39.65, 110.5],
       zoom: 5,
       minZoom: 4,
-      maxZoom: 16,
+      maxZoom: 17,
       preferCanvas: true,
     });
     mState.canvasRenderer = L.canvas({ padding: 0.5, tolerance: 8 });
@@ -478,7 +546,9 @@ function createMapController() {
     try {
       $("#map-stats-pill").textContent = mState.lang === "zh" ? "正在加载全线 8,703 km 矢量..." : "Loading 8,703 km vectors...";
       const res = await fetch("data/gw_fullline_v3_map.json").then(r => r.json());
-      mState.records = res.records || [];
+      const recs = res.records || [];
+      for (const r of recs) r.g_gcj = convertLinesToGcj(r.g);
+      mState.records = recs;
       mState.loaded = true;
       rebuildVectors(false);
     } catch (err) {
