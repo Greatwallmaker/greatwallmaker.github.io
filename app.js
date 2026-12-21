@@ -2,6 +2,7 @@ import {
   I18N, FLOW_DATA, FIGURES, MILESTONES,
   V2_ABLATION, LIT_COUNTS, BIBTEX, SOURCES_HTML
 } from "./data/content.js";
+import { nationalMap } from "./map.js";
 
 const state = {
   lang: localStorage.getItem("gw-lang") === "en" ? "en" : "zh",
@@ -522,6 +523,7 @@ function renderAll() {
   renderFigures();
   renderMilestonesAndAppendix();
   renderExplorer();
+  nationalMap.setLang(state.lang);
 }
 
 function init() {
@@ -571,6 +573,7 @@ function init() {
   });
 
   renderAll();
+  nationalMap.init();
 }
 
 init();

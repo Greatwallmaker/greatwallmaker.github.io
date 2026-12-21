@@ -7,6 +7,7 @@
   <title>明长城多模态病害研究路线总览 | GW-PathoML</title>
   <meta name="description" content="明长城多模态病害智能评估学术分享页：首页一图看懂病害大类与小类划分、四重定类依据、天-空-地-三维观测数据分工及 v1.0→v3.0 全线 8,703 km 实证主图。">
   <link rel="icon" type="image/svg+xml" href="assets/emblem.svg">
+  <link rel="stylesheet" href="lib/leaflet/leaflet.css">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -23,6 +24,7 @@
 
       <nav class="main-nav" aria-label="Primary">
         <a href="#flowchart-sec" class="active" data-i18n="navFlow">研究总流程图</a>
+        <a href="#map-sec" data-i18n="navMap">交互式专题地图</a>
         <a href="#figures-sec" data-i18n="navFigs">最新实验主图</a>
         <a href="#progress-sec" data-i18n="navProg">进展与附录</a>
       </nav>
@@ -39,6 +41,7 @@
     </div>
     <div class="mobile-drawer" id="mobile-drawer" hidden>
       <a href="#flowchart-sec" data-i18n="navFlow">研究总流程图</a>
+      <a href="#map-sec" data-i18n="navMap">交互式专题地图</a>
       <a href="#figures-sec" data-i18n="navFigs">最新实验主图</a>
       <a href="#progress-sec" data-i18n="navProg">进展与附录</a>
     </div>
@@ -90,8 +93,51 @@
       </div>
     </section>
 
-    <!-- Section 2: Publication Figures (Including Brand-New v3.0 8,703 km Atlas!) -->
-    <section class="section section-soft" id="figures-sec">
+    <!-- Section 2: Interactive 8,703 km National Pathology WebMap -->
+    <section class="section section-soft" id="map-sec">
+      <div class="container">
+        <div class="sec-row">
+          <div>
+            <span class="kicker">INTERACTIVE NATIONAL ATLAS · v3.0</span>
+            <h2 data-i18n="mapTitle">全线 8,703 km 长城病害交互式专题地图</h2>
+            <p class="sec-sub" data-i18n="mapSub">实时浏览 9 省市 4,993 段人工长城（44,042 微段汇总）：自由缩放、切换 9 类病害与高清卫星底图，点击任意长城段即可查看逐项概率与物理掩膜状态。</p>
+          </div>
+          <span class="map-stats-pill" id="map-stats-pill">正在加载...</span>
+        </div>
+
+        <div class="map-shell" id="map-shell">
+          <!-- Layer & Basemap Controls -->
+          <div class="map-toolbar">
+            <div class="map-layer-row">
+              <div class="map-layers" id="map-layers" role="group"></div>
+              <button type="button" class="btn-outline map-fs-btn" id="map-fullscreen" data-i18n="btnFs">全屏地图</button>
+            </div>
+            <div class="map-filter-row">
+              <input type="search" id="map-search" class="map-input" placeholder="搜索长城段名或县名（如 金山岭、迁西、山丹、榆林）...">
+              <select id="map-prov" class="map-select" aria-label="Province"></select>
+              <select id="map-mat" class="map-select" aria-label="Material"></select>
+              <div class="map-basemaps" id="map-basemaps" role="group"></div>
+            </div>
+            <div class="map-hotspots-row">
+              <span class="hs-label" data-i18n="hsLabel">快捷跳转：</span>
+              <div class="map-hotspots" id="map-hotspots"></div>
+            </div>
+          </div>
+
+          <!-- Split Map Canvas + Live Pathology Inspector -->
+          <div class="map-workspace">
+            <div class="map-canvas-wrap">
+              <div id="gw-leaflet-map"></div>
+              <div class="map-legend" id="map-legend"></div>
+            </div>
+            <aside class="map-inspector" id="map-inspector"></aside>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Publication Figures (Including Brand-New v3.0 8,703 km Atlas!) -->
+    <section class="section" id="figures-sec">
       <div class="container">
         <div class="sec-row">
           <div>
@@ -105,8 +151,8 @@
       </div>
     </section>
 
-    <!-- Section 3: Compact Progress Strip & Optional Collapsible Data Appendix -->
-    <section class="section" id="progress-sec">
+    <!-- Section 4: Compact Progress Strip & Optional Collapsible Data Appendix -->
+    <section class="section section-soft" id="progress-sec">
       <div class="container">
         <div class="sec-row">
           <div>
@@ -209,6 +255,7 @@
   </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="lib/leaflet/leaflet.js"></script>
   <script type="module" src="app.js"></script>
 </body>
 </html>
