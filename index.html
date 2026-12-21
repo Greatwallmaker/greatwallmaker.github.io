@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#145343">
+  <title>长城多模态病害智能评估 · 学术研究路线 | GW-PathoML &amp; GW-TriView</title>
+  <meta name="description" content="面向明长城大型线性文化遗产的多模态病害分类与三维物理验证学术分享站点：涵盖国标对齐 8+1 标准病害体系、传感器可观测性矩阵、SV-MMLL 多平台解耦算法框架及 1,201 微段实证浏览器。">
+  <link rel="icon" type="image/svg+xml" href="assets/emblem.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content" data-i18n="skip">跳转至正文</a>
+
+  <!-- Sticky Academic Header -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="Great Wall Heritage AI Research">
+        <img src="assets/emblem.svg" alt="" width="34" height="34">
+        <span class="brand-text">
+          <strong data-i18n="brandTitle">长城多模态病害研究</strong>
+          <small data-i18n="brandSub">GW-PathoML · GW-TriView</small>
+        </span>
+      </a>
+
+      <nav class="main-nav" id="main-nav" aria-label="Primary">
+        <a href="#taxonomy" data-i18n="navTaxonomy">病害体系</a>
+        <a href="#provenance" data-i18n="navProvenance">定类依据</a>
+        <a href="#modality" data-i18n="navModality">模态矩阵</a>
+        <a href="#architecture" data-i18n="navArch">算法框架</a>
+        <a href="#empirical" data-i18n="navEmpirical">实证与微段</a>
+        <a href="#roadmap" data-i18n="navRoadmap">双轨路线</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="pill-btn" id="btn-cite" data-i18n="btnCite">引用</button>
+        <button type="button" class="lang-toggle" id="lang-toggle" aria-label="Switch language">
+          <span class="lang-opt active" data-lang="zh">中</span>
+          <span class="lang-sep">/</span>
+          <span class="lang-opt" data-lang="en">EN</span>
+        </button>
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Menu" aria-expanded="false">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="mobile-drawer" id="mobile-drawer" hidden>
+      <a href="#taxonomy" data-i18n="navTaxonomy">病害体系</a>
+      <a href="#provenance" data-i18n="navProvenance">定类依据</a>
+      <a href="#modality" data-i18n="navModality">模态矩阵</a>
+      <a href="#architecture" data-i18n="navArch">算法框架</a>
+      <a href="#empirical" data-i18n="navEmpirical">实证与微段</a>
+      <a href="#roadmap" data-i18n="navRoadmap">双轨路线</a>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- Hero Section -->
+    <section class="hero" id="top">
+      <div class="hero-bg">
+        <img src="assets/hero-wall.webp" alt="Ming Great Wall mountain ridge at Jinshanling" fetchpriority="high">
+        <div class="hero-scrim"></div>
+      </div>
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <div class="eyebrow">
+            <span class="dot"></span>
+            <span data-i18n="heroEyebrow">学术研究路线与公开实证分享 · 2026.12</span>
+          </div>
+          <h1 data-i18n="heroTitle">面向明长城线性文化遗产的<br>多模态病害智能识别与物理验证</h1>
+          <p class="hero-lead" data-i18n="heroLead">
+            围绕“物理可观测性解耦”核心思想，将国家/国际文保标准、400 篇历史病害文献实证与空-天-地多平台遥感视觉基础模型深度融合，形成“<strong>GW-PathoML（具体标准病害多标签分类，主攻方向）</strong>”与“<strong>GW-TriView（宏观多视角机制与 3D LiDAR 基准，已冻结待投）</strong>”双轨并进的系统研究框架。
+          </p>
+          <div class="hero-cta">
+            <a class="btn-primary" href="#architecture" data-i18n="heroBtnArch">查看 SV-MMLL 算法路线</a>
+            <a class="btn-ghost" href="#explorer-anchor" data-i18n="heroBtnExplorer">探索 1,201 微段实证库</a>
+            <a class="btn-ghost" href="#figures-anchor" data-i18n="heroBtnFigs">浏览出版级图件</a>
+          </div>
+        </div>
+
+        <div class="kpi-strip" role="list">
+          <div class="kpi-card" role="listitem">
+            <span class="kpi-num">8 + 1</span>
+            <span class="kpi-label" data-i18n="kpi1Label">标准病害入模体系</span>
+            <span class="kpi-sub" data-i18n="kpi1Sub">D1–D8 本体 + A1 人为切割（A2 独立 3D）</span>
+          </div>
+          <div class="kpi-card" role="listitem">
+            <span class="kpi-num">0.9365</span>
+            <span class="kpi-label" data-i18n="kpi2Label">纯长城 5 折 Macro-8 AUROC</span>
+            <span class="kpi-sub" data-i18n="kpi2Sub">M6 SV-MMLL Hybrid · AP 0.8257 · 零泄漏 OOF</span>
+          </div>
+          <div class="kpi-card" role="listitem">
+            <span class="kpi-num">1,201</span>
+            <span class="kpi-label" data-i18n="kpi3Label">三模态配准 200 m 微段</span>
+            <span class="kpi-sub" data-i18n="kpi3Sub">237.51 km 明长城 · 逐段 3D LiDAR 独立核验</span>
+          </div>
+          <div class="kpi-card" role="listitem">
+            <span class="kpi-num">556.86 km</span>
+            <span class="kpi-label" data-i18n="kpi4Label">真实像素多省扩容池</span>
+            <span class="kpi-sub" data-i18n="kpi4Sub">2,833 段空+地覆盖（去占位框严格核查）</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Research Question / Four-Pillar Summary Strip -->
+    <section class="pillar-strip">
+      <div class="container">
+        <div class="pillar-grid">
+          <a class="pillar-item" href="#taxonomy">
+            <span class="pillar-idx">01</span>
+            <h3 data-i18n="p1Title">查什么病害？</h3>
+            <p data-i18n="p1Desc">4 大类 × 8 核心标准病害 + A1 人为切割（另留 A2 专做三维几何变形）</p>
+          </a>
+          <a class="pillar-item" href="#provenance">
+            <span class="pillar-idx">02</span>
+            <h3 data-i18n="p2Title">如何确定分类？</h3>
+            <p data-i18n="p2Desc">国标/京标 + ICOMOS + 771 条纯长城文献实证 + 公开 CV 基准四重收敛</p>
+          </a>
+          <a class="pillar-item" href="#modality">
+            <span class="pillar-idx">03</span>
+            <h3 data-i18n="p3Title">各模态算什么？</h3>
+            <p data-i18n="p3Desc">严格物理可观测性矩阵 V：按分辨率与视角解耦，杜绝跨尺度幻觉</p>
+          </a>
+          <a class="pillar-item" href="#architecture">
+            <span class="pillar-idx">04</span>
+            <h3 data-i18n="p4Title">算法如何运作？</h3>
+            <p data-i18n="p4Desc">DINOv3 + OpenCLIP 双基座、掩膜双分支 M6 融合与 LiDAR 物理闭环</p>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1: Standard Disease Taxonomy -->
+    <section class="section" id="taxonomy">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">01 · TAXONOMY</span>
+          <h2 data-i18n="sec1Title">标准病害分类体系（4 大类 × 8 核心 + 2 专题辅助）</h2>
+          <p class="section-desc" data-i18n="sec1Desc">
+            严格遵循“可观测表象形态与致病营力分离”原则，覆盖明长城砖墙、石墙、夯土三大材质。点击任意病害卡片可展开详细视觉边界、国标出处、适用传感器与 M6 严格 5 折实测精度。
+          </p>
+        </div>
+
+        <div class="filter-bar">
+          <div class="filter-group" id="tax-cat-filters" role="group" aria-label="Filter by category"></div>
+          <div class="filter-group filter-mat" id="tax-mat-filters" role="group" aria-label="Filter by material"></div>
+        </div>
+
+        <div class="taxonomy-grid" id="taxonomy-grid"></div>
+
+        <!-- Exclusion Discipline Box -->
+        <div class="discipline-box">
+          <div class="discipline-badge" data-i18n="exclBadge">边界纪律 · 明确不纳入常规光学 2D 分类</div>
+          <div class="discipline-grid" id="exclusion-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Four-Source Provenance & Empirical Literature Distribution -->
+    <section class="section section-alt" id="provenance">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">02 · PROVENANCE</span>
+          <h2 data-i18n="sec2Title">病害分类如何确定：四重依据与两大铁律</h2>
+          <p class="section-desc" data-i18n="sec2Desc">
+            并非主观拍脑袋列清单，而是通过现行文物保护标准、国际石质劣化词表、项目 400 篇病害文献库实证统计及国内外公开视觉基准四重三角互证收敛定型。
+          </p>
+        </div>
+
+        <div class="iron-rules">
+          <article class="rule-card">
+            <span class="rule-num" data-i18n="rule1Tag">铁律一</span>
+            <h3 data-i18n="rule1Title">表象形态（Morphology）与致病营力（Driver）严格分离</h3>
+            <p data-i18n="rule1Desc">视觉算法只预测图像中可直接观测的形态结果（D3 掏蚀、D5 冲沟、D6 剥落、D7 酥碱），不把“风化、雨蚀、冻融、地震”等抽象成因混作图像类别；成因层另对接 1,603 条病害影响因素机理知识表。</p>
+          </article>
+          <article class="rule-card">
+            <span class="rule-num" data-i18n="rule2Tag">铁律二</span>
+            <h3 data-i18n="rule2Title">传感器物理可观测性硬约束（No Cross-Scale Hallucination）</h3>
+            <p data-i18n="rule2Desc">每一类病害必须与真实空间分辨率和成像视角对齐：绝不强迫亚米卫星去猜裂缝、31 cm 正射 DOM 去猜毫米级酥碱，也不让局部地面近景去猜宏观公路/农田截断。</p>
+          </article>
+        </div>
+
+        <div class="provenance-layout">
+          <!-- Left: Standards & Benchmarks Tabs -->
+          <div class="card prov-tabs-card">
+            <div class="tab-bar" id="prov-tabs" role="tablist"></div>
+            <div class="prov-panel" id="prov-panel"></div>
+          </div>
+
+          <!-- Right: Empirical 771-Record Literature Frequency Chart -->
+          <div class="card lit-chart-card">
+            <div class="card-head-row">
+              <div>
+                <h3 data-i18n="litTitle">400 篇文献库 771 条纯长城病害实证频次</h3>
+                <p class="muted-sm" data-i18n="litSub">去噪后共 69 种原始叫法；前 12 高频词覆盖 84.6%（652 / 771）</p>
+              </div>
+              <div class="seg-toggle" id="lit-mode-toggle" role="group"></div>
+            </div>
+            <div class="bar-chart-list" id="lit-bars"></div>
+            <div class="card-footnote" data-i18n="litNote">数据来源：项目《具体地点病害表.csv》去噪纯长城记录（夯土 556 + 砖石 111 + 未明 104）。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Interactive Sensor-Visibility Matrix -->
+    <section class="section" id="modality">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">03 · MODALITY &amp; OBSERVABILITY</span>
+          <h2 data-i18n="sec3Title">多平台传感器可观测性矩阵：什么病害用什么模态算</h2>
+          <p class="section-desc" data-i18n="sec3Desc">
+            点击下方任意观测平台，实时模拟 <code>SV-MMLL</code> 物理掩膜矩阵 <code>V ∈ {0,1}<sup>3×9</sup></code> 的激活与屏蔽状态，查看该平台的二进制掩膜向量、实测平台内部精度及不可见项的物理原因。
+          </p>
+        </div>
+
+        <!-- Interactive Platform Simulator -->
+        <div class="simulator-shell card">
+          <div class="sim-controls" id="sim-platform-btns" role="tablist"></div>
+          <div class="sim-body" id="sim-body"></div>
+        </div>
+
+        <!-- Complete 10x5 Observability Table -->
+        <div class="card matrix-card">
+          <div class="card-head-row">
+            <div>
+              <h3 data-i18n="matrixTitle">全模态物理可观测性总表（10 类病害 × 5 类数据源）</h3>
+              <p class="muted-sm" data-i18n="matrixLegend">● 可靠主数据源（入模） · ◐ 仅大尺度/特定角度辅助 · ○ 物理不可见或极易误判（严格掩膜）</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="obs-table" id="obs-table"></table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: SV-MMLL Algorithm Architecture -->
+    <section class="section section-alt" id="architecture">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">04 · ARCHITECTURE</span>
+          <h2 data-i18n="sec4Title">整体算法框架：GW-PathoML / SV-MMLL 五层流水线</h2>
+          <p class="section-desc" data-i18n="sec4Desc">
+            <strong>Sensor-Visibility-Aware Masked Multi-Label Learning（传感器可观测性感知掩膜多标签学习）</strong>通过双冻结视觉基座、三态标签与物理可见性双重掩膜、互补线性/非线性双分支集成及 3D LiDAR 独立核验，实现跨平台无幻觉推理。点击下方任一阶段查看数学公式与工程细节。
+          </p>
+        </div>
+
+        <!-- Interactive Pipeline Flowchart -->
+        <div class="pipeline-track" id="pipeline-track" role="tablist"></div>
+
+        <!-- Selected Stage Deep-Dive Panel -->
+        <div class="card stage-detail" id="stage-detail"></div>
+      </div>
+    </section>
+
+    <!-- Section 5: Empirical Benchmarks, 3D LiDAR Validation, Interactive 1,201-Segment Explorer & Figures -->
+    <section class="section" id="empirical">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">05 · EMPIRICAL EVIDENCE</span>
+          <h2 data-i18n="sec5Title">实证基准、3D LiDAR 物理核验与 1,201 微段在线浏览器</h2>
+          <p class="section-desc" data-i18n="sec5Desc">
+            所有单图与微段指标均在纯长城严格 5 折空间/组隔离留出折（OOF）计算；外部 MSD-Det 仅作训练端迁移增强，零测试泄漏。以下图表全部由实验产物 JSON/CSV 实时渲染。
+          </p>
+        </div>
+
+        <!-- Row 1: Model Ablation + Per-Class M6 -->
+        <div class="two-col-grid">
+          <div class="card">
+            <div class="card-head-row">
+              <div>
+                <h3 data-i18n="ablationTitle">跨模型消融总榜（M1 → M6）</h3>
+                <p class="muted-sm" data-i18n="ablationSub">纯长城严格 5 折 OOF · 8 类已标注病害 Macro 平均</p>
+              </div>
+              <div class="seg-toggle" id="ablation-metric-toggle" role="group"></div>
+            </div>
+            <div class="ablation-bars" id="ablation-bars"></div>
+            <div class="insight-callout" id="ablation-insight"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head-row">
+              <div>
+                <h3 data-i18n="perClassTitle">M6 逐类实测精度与 MSD-Det 迁移增益</h3>
+                <p class="muted-sm" data-i18n="perClassSub">对比 M1 零样本、M4 线性探针、M5b 非线性迁移与 M6 混合集成</p>
+              </div>
+              <div class="seg-toggle" id="perclass-metric-toggle" role="group"></div>
+            </div>
+            <div class="perclass-chart" id="perclass-chart"></div>
+          </div>
+        </div>
+
+        <!-- Row 2: Objective 3D LiDAR Validation + Three-Material Plausibility Heatmap -->
+        <div class="two-col-grid mt-24">
+          <div class="card">
+            <div class="card-head-row">
+              <div>
+                <h3 data-i18n="lidarTitle">1,201 微段客观 3D LiDAR 独立真值验证</h3>
+                <p class="muted-sm" data-i18n="lidarSub">26 个严格空间块 Bootstrap 95% CI · 多平台融合 vs 单视角</p>
+              </div>
+            </div>
+            <div class="lidar-groups" id="lidar-groups"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head-row">
+              <div>
+                <h3 data-i18n="matTitle">三材质微段（土 727 / 石 409 / 砖 65）病害物理合理性热图</h3>
+                <p class="muted-sm" data-i18n="matSub">1,201 个明长城 W80 微段 OOF 融合均值 · 高度契合工程物理规律</p>
+              </div>
+            </div>
+            <div class="heatmap-wrap" id="material-heatmap"></div>
+            <div class="insight-callout" data-i18n="matInsight">
+              <strong>物理规律自洽</strong>：土墙显著高发 <code>A1</code> 人为切割（0.44 vs 砖 0.08 / 石 0.06）与 <code>D5</code> 夯土冲沟（0.56）；砖石墙高发 <code>D2</code> 垛口/砌体残缺（0.55–0.57）与 <code>D6</code> 表面剥落（砖 0.60）；华北山脊石墙集中出现 <code>D8</code> 植被入侵（0.17 vs 西北干旱土墙 0.05）。
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive 1,201 W80 Micro-Segment Explorer -->
+        <div class="card explorer-card mt-24" id="explorer-anchor">
+          <div class="explorer-head">
+            <div>
+              <span class="mini-tag" data-i18n="expTag">LIVE DATA EXPLORER · 1,201 SEGMENTS</span>
+              <h3 data-i18n="expTitle">明长城 W80 微段（200 m）多平台病害概率交互浏览器</h3>
+              <p class="muted-sm" data-i18n="expSub">实时检索 1,201 个三模态共址微段（237.51 km，甘/冀/晋 3 省），点击任意行查看地面、倾斜、DOM 与物理融合的逐类概率及严格掩膜状态。</p>
+            </div>
+            <div class="exp-count-pill" id="exp-count-pill">1,201 / 1,201</div>
+          </div>
+
+          <div class="explorer-controls">
+            <input type="search" id="exp-search" class="exp-input" placeholder="搜索微段编号或县名（如 迁西、民勤、山丹、左云）...">
+            <select id="exp-prov" class="exp-select" aria-label="Province filter"></select>
+            <select id="exp-mat" class="exp-select" aria-label="Material filter"></select>
+            <select id="exp-sort" class="exp-select" aria-label="Sort by"></select>
+          </div>
+
+          <div class="explorer-split">
+            <div class="table-wrap exp-table-wrap">
+              <table class="exp-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="colSeg">微段 ID / 地点</th>
+                    <th data-i18n="colMat">材质</th>
+                    <th>LiDAR Gap</th>
+                    <th>D1</th>
+                    <th>D2</th>
+                    <th>D5</th>
+                    <th>D6</th>
+                    <th>D8</th>
+                    <th>A1</th>
+                  </tr>
+                </thead>
+                <tbody id="exp-tbody"></tbody>
+              </table>
+              <div class="exp-pager">
+                <button type="button" class="btn-sm" id="exp-prev">←</button>
+                <span id="exp-page-info">1 / 1</span>
+                <button type="button" class="btn-sm" id="exp-next">→</button>
+              </div>
+            </div>
+
+            <aside class="dossier-panel" id="dossier-panel">
+              <!-- Populated dynamically when a segment is selected -->
+            </aside>
+          </div>
+        </div>
+
+        <!-- High-Resolution Scientific Figure Gallery -->
+        <div class="figures-block mt-32" id="figures-anchor">
+          <div class="card-head-row mb-16">
+            <div>
+              <h3 data-i18n="figTitle">出版级科研图件画廊（点击放大高清细览）</h3>
+              <p class="muted-sm" data-i18n="figSub">收录主线 B（GW-PathoML v1.0）与主线 A（GW-TriView v2.1.1-FinalLock）全部核心 300 DPI 实验主图</p>
+            </div>
+            <div class="seg-toggle" id="fig-filter-toggle" role="group"></div>
+          </div>
+          <div class="figure-grid" id="figure-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 6: Dual-Track Landscape & Live Research Roadmap -->
+    <section class="section section-alt" id="roadmap">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">06 · DUAL-TRACK ROADMAP</span>
+          <h2 data-i18n="sec6Title">双轨研究全景与当前实时推进路线</h2>
+          <p class="section-desc" data-i18n="sec6Desc">
+            两条主线完全物理隔离、互不污染：主线 A 回答“宏观多视角机制与巡查分诊”，主线 B 攻克“国标对齐具体病害识别与多省泛化”，正同步迈向大尺度全线落地。
+          </p>
+        </div>
+
+        <!-- Dual-Track Comparison -->
+        <div class="dual-grid" id="dual-track-grid"></div>
+
+        <!-- Live Milestone Timeline -->
+        <div class="timeline-card card mt-24">
+          <h3 data-i18n="tlTitle">研究演进时间轴（含当前正在执行的突破步骤）</h3>
+          <div class="timeline" id="roadmap-timeline"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Academic Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="assets/emblem.svg" alt="" width="30" height="30">
+        <div>
+          <strong data-i18n="footerTitle">长城多模态文化遗产智能保护研究 · 学术分享站点</strong>
+          <p class="muted-sm" data-i18n="footerMeta">版本同步日期：2026-12-21 · 主线 A（GW-TriView v2.1.1-FinalLock）× 主线 B（GW-PathoML v1.0 → v2.0）</p>
+        </div>
+      </div>
+      <div class="footer-links">
+        <button type="button" class="link-btn" id="btn-sources" data-i18n="btnSources">图像与标准来源</button>
+        <button type="button" class="link-btn" id="btn-cite-footer" data-i18n="btnCiteFooter">复制 BibTeX 引用</button>
+        <a href="#top" class="link-btn" data-i18n="btnTop">返回顶部 ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Lightbox Dialog for Figures -->
+  <dialog class="modal lightbox" id="lightbox">
+    <div class="lightbox-head">
+      <div>
+        <span class="mini-tag" id="lb-track"></span>
+        <h3 id="lb-title"></h3>
+      </div>
+      <div class="lb-actions">
+        <button type="button" class="icon-btn" id="lb-prev" aria-label="Previous">←</button>
+        <button type="button" class="icon-btn" id="lb-next" aria-label="Next">→</button>
+        <button type="button" class="icon-btn" id="lb-close" aria-label="Close">×</button>
+      </div>
+    </div>
+    <div class="lightbox-body">
+      <img id="lb-img" alt="">
+    </div>
+    <p class="lightbox-cap" id="lb-caption"></p>
+  </dialog>
+
+  <!-- BibTeX Citation Dialog -->
+  <dialog class="modal cite-modal" id="cite-modal">
+    <div class="modal-head">
+      <h3 data-i18n="citeTitle">学术引用与项目信息</h3>
+      <button type="button" class="icon-btn" id="cite-close" aria-label="Close">×</button>
+    </div>
+    <p class="muted-sm" data-i18n="citeDesc">如在学术交流、汇报或相关研究中引用本框架或基准设计，可参考以下规范格式：</p>
+    <pre class="code-box" id="bibtex-box"></pre>
+    <div class="modal-actions">
+      <button type="button" class="btn-primary" id="btn-copy-bib" data-i18n="copyBib">一键复制 BibTeX</button>
+    </div>
+  </dialog>
+
+  <!-- Sources Attribution Dialog -->
+  <dialog class="modal cite-modal" id="source-modal">
+    <div class="modal-head">
+      <h3 data-i18n="srcTitle">标准规范、数据与视觉素材来源</h3>
+      <button type="button" class="icon-btn" id="src-close" aria-label="Close">×</button>
+    </div>
+    <div class="source-list" id="source-list"></div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
