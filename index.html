@@ -3,239 +3,153 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#145343">
-  <title>明长城多模态病害智能评估 · 研究思路与路线 | GW-PathoML</title>
-  <meta name="description" content="明长城多模态病害智能评估学术分享页：国标对齐 8+1 标准病害体系、天-空-地-三维模态分工、SV-MMLL 物理门控算法流程及 v1.0→v3.0 全线实证进展。">
+  <meta name="theme-color" content="#ffffff">
+  <title>明长城多模态病害研究路线总览 | GW-PathoML</title>
+  <meta name="description" content="明长城多模态病害智能评估学术分享页：首页一图看懂病害大类与小类划分、四重定类依据、天-空-地-三维观测数据分工及 v1.0→v3.0 全线 8,703 km 实证主图。">
   <link rel="icon" type="image/svg+xml" href="assets/emblem.svg">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <!-- Minimal Sticky Header -->
+  <!-- Clean White Academic Top Bar -->
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="#top">
-        <img src="assets/emblem.svg" alt="" width="32" height="32">
+        <img src="assets/emblem.svg" alt="" width="30" height="30">
         <span class="brand-text">
-          <strong data-i18n="brandTitle">明长城病害研究路线</strong>
-          <small>GW-PathoML · v2.0 → v3.0</small>
+          <strong data-i18n="brandTitle">明长城多模态病害研究</strong>
+          <small>GW-PathoML · v1.0 → v3.0</small>
         </span>
       </a>
 
-      <nav class="main-nav" id="main-nav" aria-label="Primary">
-        <a href="#overview" data-i18n="navOverview">核心思路</a>
-        <a href="#taxonomy" data-i18n="navTaxonomy">9 类病害</a>
-        <a href="#modality" data-i18n="navModality">模态分工</a>
-        <a href="#framework" data-i18n="navFramework">算法流程</a>
-        <a href="#results" data-i18n="navResults">成果与进展</a>
+      <nav class="main-nav" aria-label="Primary">
+        <a href="#flowchart-sec" class="active" data-i18n="navFlow">研究总流程图</a>
+        <a href="#figures-sec" data-i18n="navFigs">最新实验主图</a>
+        <a href="#progress-sec" data-i18n="navProg">进展与附录</a>
       </nav>
 
       <div class="header-actions">
-        <button type="button" class="pill-btn" id="btn-cite" data-i18n="btnCite">引用</button>
-        <button type="button" class="lang-toggle" id="lang-toggle" aria-label="Switch language">
-          <span class="lang-opt active" data-lang="zh">中</span>
-          <span class="lang-sep">/</span>
-          <span class="lang-opt" data-lang="en">EN</span>
+        <button type="button" class="btn-outline" id="btn-cite" data-i18n="btnCite">引用</button>
+        <button type="button" class="lang-btn" id="lang-toggle" aria-label="Switch language">
+          <span class="lang-opt active" data-lang="zh">中</span>/<span class="lang-opt" data-lang="en">EN</span>
         </button>
-        <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Menu" aria-expanded="false">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <button type="button" class="menu-btn" id="menu-toggle" aria-label="Menu" aria-expanded="false">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
       </div>
     </div>
     <div class="mobile-drawer" id="mobile-drawer" hidden>
-      <a href="#overview" data-i18n="navOverview">核心思路</a>
-      <a href="#taxonomy" data-i18n="navTaxonomy">9 类病害</a>
-      <a href="#modality" data-i18n="navModality">模态分工</a>
-      <a href="#framework" data-i18n="navFramework">算法流程</a>
-      <a href="#results" data-i18n="navResults">成果与进展</a>
+      <a href="#flowchart-sec" data-i18n="navFlow">研究总流程图</a>
+      <a href="#figures-sec" data-i18n="navFigs">最新实验主图</a>
+      <a href="#progress-sec" data-i18n="navProg">进展与附录</a>
     </div>
   </header>
 
-  <main>
-    <!-- Hero: 30-second crystal-clear pitch -->
-    <section class="hero" id="top">
-      <div class="hero-bg">
-        <img src="assets/hero-wall.webp" alt="Ming Great Wall ridge" fetchpriority="high">
-        <div class="hero-scrim"></div>
-      </div>
-      <div class="container hero-inner">
-        <div class="hero-copy">
-          <div class="eyebrow">
-            <span class="dot"></span>
-            <span data-i18n="heroEyebrow">学术分享 · 2026.12 实时同步至 v2.0 成果 &amp; v3.0 全线推进</span>
-          </div>
-          <h1 data-i18n="heroTitle">明长城多模态病害智能评估<br>研究思路与技术路线</h1>
-          <p class="hero-lead" data-i18n="heroLead">
-            核心理念一句话：<strong>不强迫任何传感器瞎猜它看不见的病害。</strong>我们按国标收敛出 <strong>8+1 类标准病害</strong>，让卫星、无人机正射、无人机倾斜与地面近景各司其职，通过物理可见性门控融合输出逐段病害画像，并用客观 3D LiDAR 交叉验证。
-          </p>
-          <div class="hero-cta">
-            <a class="btn-primary" href="#overview" data-i18n="ctaStart">30 秒看懂研究主线</a>
-            <a class="btn-ghost" href="#results" data-i18n="ctaResults">直接看最新成果与主图</a>
-          </div>
+  <main id="top">
+    <!-- Clean Editorial Masthead (White Paper Style, Immediately Leads Into Flowchart) -->
+    <section class="masthead">
+      <div class="container">
+        <div class="masthead-top">
+          <span class="pill-tag" data-i18n="eyebrow">学术分享 · 2026-12-21 同步至 v3.0 全线 8,703 km 出图</span>
         </div>
-
-        <div class="kpi-row">
-          <div class="kpi">
-            <span class="kpi-val">8 + 1</span>
-            <span class="kpi-lbl" data-i18n="kpi1">国标对齐标准病害（含新解锁 D3）</span>
-          </div>
-          <div class="kpi">
-            <span class="kpi-val">0.9365</span>
-            <span class="kpi-lbl" data-i18n="kpi2">单图 5 折 AUROC · v2.0 微段 AP 0.9327</span>
-          </div>
-          <div class="kpi">
-            <span class="kpi-val">536.8 km</span>
-            <span class="kpi-lbl" data-i18n="kpi3">v2.0 已完成 5 省 2,730 段实景验证</span>
-          </div>
-          <div class="kpi">
-            <span class="kpi-val">8,703 km</span>
-            <span class="kpi-lbl" data-i18n="kpi4">v3.0 全线 44,042 微段 4 平台推理中</span>
-          </div>
+        <h1 data-i18n="heroTitle">明长城多模态病害分类体系与多平台识别流程图</h1>
+        <p class="masthead-sub" data-i18n="heroSub">
+          一图清晰展示我们的完整研究思路：<strong>怎么确定病害分类</strong> → <strong>大类与小类如何划分（8 核心 + 2 辅助）</strong> → <strong>每一类分别用什么模态数据计算与屏蔽</strong> → <strong>多平台物理门控融合</strong>。
+        </p>
+        <div class="stat-chips">
+          <span class="stat-chip"><strong>4 大类 · 8+2</strong> <span data-i18n="st1">国标对齐病害体系</span></span>
+          <span class="stat-chip"><strong>0.9365 / 0.9327</strong> <span data-i18n="st2">单图 AUROC · v2.0 微段 AP</span></span>
+          <span class="stat-chip"><strong>1,201 段 · 536.8 km</strong> <span data-i18n="st3">终审精标 &amp; 五省验证</span></span>
+          <span class="stat-chip accent"><strong>8,703 km · 44,042 段</strong> <span data-i18n="st4">v3.0 全国全线专题图已生成</span></span>
         </div>
       </div>
     </section>
 
-    <!-- Step 1: 4-Step Storyboard Overview -->
-    <section class="section" id="overview">
+    <!-- MAIN CENTERPIECE: Interactive Master Flowchart -->
+    <section class="flowchart-section" id="flowchart-sec">
       <div class="container">
-        <div class="sec-head">
-          <span class="kicker">01 · BIG PICTURE</span>
-          <h2 data-i18n="s1Title">四步看懂整个研究思路</h2>
-          <p class="sec-sub" data-i18n="s1Sub">传统遥感容易“一张航片硬猜所有病害”产生幻觉。我们的路线把问题拆成环环相扣的四步：</p>
-        </div>
-        <div class="story-grid" id="story-grid"></div>
-      </div>
-    </section>
-
-    <!-- Step 2: 9 Standard Pathologies + Concise Provenance -->
-    <section class="section section-tint" id="taxonomy">
-      <div class="container">
-        <div class="sec-head">
-          <span class="kicker">02 · TAXONOMY</span>
-          <h2 data-i18n="s2Title">确定了哪 9 类病害？怎么定的？</h2>
-          <p class="sec-sub" data-i18n="s2Sub">并非主观列清单，而是由现行国家/国际标准与 400 篇病害文献实证交叉收敛，形成 8 类本体病害 + 1 类防混淆辅助类。</p>
-        </div>
-
-        <!-- 3 concise provenance pills -->
-        <div class="basis-strip" id="basis-strip"></div>
-
-        <!-- Clean 3x3 Taxonomy Grid -->
-        <div class="tax-grid" id="tax-grid"></div>
-
-        <!-- 1-line boundary note -->
-        <div class="note-strip" id="boundary-note"></div>
-
-        <!-- Optional deep details (collapsed by default!) -->
-        <details class="deep-drawer" id="drawer-lit">
-          <summary data-i18n="drawerLitSummary">展开查看：400 篇文献 771 条实证频次与标准规范明细</summary>
-          <div class="drawer-body" id="drawer-lit-body"></div>
-        </details>
-      </div>
-    </section>
-
-    <!-- Step 3: Interactive 4-Platform Modality Division -->
-    <section class="section" id="modality">
-      <div class="container">
-        <div class="sec-head">
-          <span class="kicker">03 · MODALITY DIVISION</span>
-          <h2 data-i18n="s3Title">不同数据各干各的活：谁看什么病害？</h2>
-          <p class="sec-sub" data-i18n="s3Sub">点击下方任意一种观测数据，立刻看到它“负责识别”与“物理屏蔽（不参与瞎猜）”的病害边界：</p>
-        </div>
-
-        <div class="mod-selector" id="mod-selector" role="tablist"></div>
-        <div class="mod-stage card" id="mod-stage"></div>
-
-        <details class="deep-drawer">
-          <summary data-i18n="drawerMatSummary">展开查看：完整 10 类病害 × 5 类传感器可观测性对照表</summary>
-          <div class="drawer-body">
-            <div class="table-wrap"><table class="clean-table" id="full-matrix-table"></table></div>
+        <div class="diagram-shell">
+          <div class="diagram-toolbar">
+            <div class="toolbar-left">
+              <span class="toolbar-hint" data-i18n="flowHint">点击或悬停任意「小类」或「模态数据」，即时高亮完整因果与数据连线：</span>
+              <div class="quick-pills" id="quick-pills" role="group"></div>
+            </div>
+            <button type="button" class="btn-download" id="btn-export-png" data-i18n="btnPng">下载高清流程图 PNG</button>
           </div>
-        </details>
+
+          <!-- Crisp Vector Flowchart Canvas -->
+          <div class="svg-scroll-wrap" id="svg-scroll-wrap">
+            <svg id="master-flowchart" viewBox="0 0 1320 856" role="img" aria-label="Great Wall Multimodal Pathology Master Flowchart"></svg>
+          </div>
+
+          <!-- Live Detail Inspection Strip (Updates on hover/click) -->
+          <div class="inspect-bar" id="inspect-bar"></div>
+        </div>
+
+        <!-- Mobile-friendly concise legend note -->
+        <p class="scroll-tip" data-i18n="mobileTip">提示：手机端可左右滑动查看完整高清流程图，或点击上方快捷按钮按数据模态筛选高亮。</p>
       </div>
     </section>
 
-    <!-- Step 4: Clean Visual Algorithm Flow (No Code Walls!) -->
-    <section class="section section-tint" id="framework">
+    <!-- Section 2: Publication Figures (Including Brand-New v3.0 8,703 km Atlas!) -->
+    <section class="section section-soft" id="figures-sec">
       <div class="container">
-        <div class="sec-head">
-          <span class="kicker">04 · ALGORITHM</span>
-          <h2 data-i18n="s4Title">整体算法框架：SV-MMLL 物理门控多平台融合</h2>
-          <p class="sec-sub" data-i18n="s4Sub">核心机制非常直观：先用通用视觉大模型提取特征，再按“当前镜头看得见”的规则做门控学习，最后融合输出每 200 m 长城微段的病害档案。</p>
+        <div class="sec-row">
+          <div>
+            <span class="kicker">RESULTS &amp; ATLAS</span>
+            <h2 data-i18n="figTitle">核心实证主图与全国全线专题图（点击放大）</h2>
+            <p class="sec-sub" data-i18n="figSub">覆盖 v3.0 全线 8,703 km 专题图、v2.0 1,201 段精标与五省 536.8 km 扩容、v1.0 单图基准及前期 GW-TriView v2.1。</p>
+          </div>
+          <div class="tab-pills" id="fig-tabs" role="group"></div>
         </div>
-
-        <div class="flow-steps" id="flow-steps"></div>
-
-        <div class="proof-banner" id="mask-proof-banner"></div>
-
-        <details class="deep-drawer">
-          <summary data-i18n="drawerAlgSummary">展开查看：核心数学公式与 v1.0 / v2.0 完整消融实验表</summary>
-          <div class="drawer-body" id="drawer-alg-body"></div>
-        </details>
-      </div>
-    </section>
-
-    <!-- Step 5: Key Results, Core Figures & Clear 4-Stage Roadmap -->
-    <section class="section" id="results">
-      <div class="container">
-        <div class="sec-head">
-          <span class="kicker">05 · RESULTS &amp; ROADMAP</span>
-          <h2 data-i18n="s5Title">核心实证结果与演进路线</h2>
-          <p class="sec-sub" data-i18n="s5Sub">所有结果均在严格空间隔离（零泄漏）条件下验证，以下同步至 2026-12-21 最新实测进展。</p>
-        </div>
-
-        <!-- 3 concise evidence cards -->
-        <div class="evidence-grid" id="evidence-grid"></div>
-
-        <!-- 2x2 Key Figures -->
-        <h3 class="sub-heading" data-i18n="figHeading">核心实验主图（点击放大高清查看）</h3>
         <div class="fig-grid" id="fig-grid"></div>
+      </div>
+    </section>
 
-        <!-- 4-Stage Clean Horizontal Roadmap -->
-        <h3 class="sub-heading mt-36" data-i18n="roadHeading">研究演进路线图</h3>
-        <div class="roadmap-grid" id="roadmap-grid"></div>
+    <!-- Section 3: Compact Progress Strip & Optional Collapsible Data Appendix -->
+    <section class="section" id="progress-sec">
+      <div class="container">
+        <div class="sec-row">
+          <div>
+            <span class="kicker">MILESTONES &amp; APPENDIX</span>
+            <h2 data-i18n="progTitle">研究推进阶段与可查实证附录</h2>
+          </div>
+        </div>
 
-        <!-- Optional Appendix Drawers (Collapsed so main view stays clean!) -->
-        <div class="appendix-stack">
-          <details class="deep-drawer" id="drawer-explorer">
-            <summary data-i18n="drawerExpSummary">拓展浏览：在线检索 1,201 个明长城 W80 微段多平台病害概率（237.51 km）</summary>
+        <div class="milestone-row" id="milestone-row"></div>
+
+        <div class="drawers">
+          <details class="drawer" id="drawer-exp">
+            <summary data-i18n="drExp">展开附录 A：在线检索 1,201 个明长城 W80 微段（237.51 km）多平台病害概率</summary>
             <div class="drawer-body">
-              <div class="exp-controls">
+              <div class="exp-bar">
                 <input type="search" id="exp-search" class="exp-input" placeholder="搜索微段编号或县名（如 迁西、民勤、山丹）...">
                 <select id="exp-prov" class="exp-select" aria-label="Province"></select>
                 <select id="exp-mat" class="exp-select" aria-label="Material"></select>
-                <span class="exp-count" id="exp-count">1,201</span>
+                <span class="exp-badge" id="exp-count">1,201</span>
               </div>
               <div class="table-wrap">
-                <table class="clean-table exp-table">
+                <table class="data-table">
                   <thead>
                     <tr>
                       <th data-i18n="colSeg">微段 / 地点</th>
                       <th data-i18n="colMat">材质</th>
-                      <th>D1</th>
-                      <th>D2</th>
-                      <th>D5</th>
-                      <th>D6</th>
-                      <th>D8</th>
-                      <th>A1</th>
-                      <th>LiDAR Gap</th>
+                      <th>D1</th><th>D2</th><th>D5</th><th>D6</th><th>D8</th><th>A1</th><th>LiDAR Gap</th>
                     </tr>
                   </thead>
                   <tbody id="exp-tbody"></tbody>
                 </table>
               </div>
-              <div class="exp-pager">
+              <div class="pager">
                 <button type="button" class="btn-sm" id="exp-prev">←</button>
-                <span id="exp-page-info">1 / 1</span>
+                <span id="exp-page">1 / 1</span>
                 <button type="button" class="btn-sm" id="exp-next">→</button>
               </div>
             </div>
           </details>
 
-          <details class="deep-drawer">
-            <summary data-i18n="drawerTriSummary">拓展浏览：前期冻结底座 GW-TriView v2.1（npj Heritage Science 投稿包 4 图）</summary>
-            <div class="drawer-body">
-              <p class="drawer-lead" data-i18n="triDesc">主线 A（GW-TriView v2.1.1-FinalLock）已 100% 冻结锁定，阐明“地面视角偏段间材质先验 vs 航拍 DOM 偏段内真实退化”机制，并在统一巡查分诊中相对历史档案实现 +28.3 pp 捕获净增益。</p>
-              <div class="fig-grid" id="triview-fig-grid"></div>
-            </div>
+          <details class="drawer">
+            <summary data-i18n="drMetrics">展开附录 B：v2.0 物理掩膜消融对照表（S1–S7）与 771 条文献频次明细</summary>
+            <div class="drawer-body" id="drawer-metrics-body"></div>
           </details>
         </div>
       </div>
@@ -244,54 +158,51 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <div class="footer-left">
-        <img src="assets/emblem.svg" alt="" width="28" height="28">
-        <div>
-          <strong data-i18n="footerTitle">明长城多模态病害智能评估 · 学术分享站</strong>
-          <span data-i18n="footerMeta">更新日期：2026-12-21 · 零外链静态部署 · 中英双语</span>
-        </div>
+      <div class="footer-brand">
+        <img src="assets/emblem.svg" alt="" width="24" height="24">
+        <span data-i18n="footerTxt">明长城多模态病害智能评估 · 学术分享页（2026-12-21）</span>
       </div>
-      <div class="footer-right">
-        <button type="button" class="link-btn" id="btn-sources" data-i18n="btnSources">数据与图源</button>
-        <button type="button" class="link-btn" id="btn-cite-foot" data-i18n="btnCiteFoot">复制引用</button>
-        <a href="#top" class="link-btn" data-i18n="btnTop">返回顶部 ↑</a>
+      <div class="footer-links">
+        <button type="button" class="text-btn" id="btn-sources" data-i18n="btnSrc">标准与来源</button>
+        <button type="button" class="text-btn" id="btn-cite-foot" data-i18n="btnBib">BibTeX 引用</button>
+        <a href="#top" class="text-btn" data-i18n="btnTop">返回顶部 ↑</a>
       </div>
     </div>
   </footer>
 
-  <!-- Lightbox -->
+  <!-- High-Res Figure Lightbox -->
   <dialog class="modal lightbox" id="lightbox">
     <div class="modal-head">
       <div>
         <span class="mini-tag" id="lb-tag"></span>
         <h3 id="lb-title"></h3>
       </div>
-      <div class="lb-btns">
+      <div class="modal-btns">
         <button type="button" class="icon-btn" id="lb-prev" aria-label="Previous">←</button>
         <button type="button" class="icon-btn" id="lb-next" aria-label="Next">→</button>
         <button type="button" class="icon-btn" id="lb-close" aria-label="Close">×</button>
       </div>
     </div>
-    <div class="lb-img-wrap"><img id="lb-img" alt=""></div>
+    <div class="lb-body"><img id="lb-img" alt=""></div>
     <p class="lb-cap" id="lb-cap"></p>
   </dialog>
 
-  <!-- Cite Modal -->
+  <!-- Citation Dialog -->
   <dialog class="modal" id="cite-modal">
     <div class="modal-head">
-      <h3 data-i18n="citeTitle">学术引用格式 (BibTeX)</h3>
+      <h3 data-i18n="citeTitle">BibTeX 学术引用</h3>
       <button type="button" class="icon-btn" id="cite-close" aria-label="Close">×</button>
     </div>
     <pre class="code-box" id="bibtex-box"></pre>
     <div class="modal-foot">
-      <button type="button" class="btn-primary" id="btn-copy-bib" data-i18n="copyBib">一键复制 BibTeX</button>
+      <button type="button" class="btn-download" id="btn-copy-bib" data-i18n="copyBib">一键复制 BibTeX</button>
     </div>
   </dialog>
 
-  <!-- Sources Modal -->
+  <!-- Sources Dialog -->
   <dialog class="modal" id="source-modal">
     <div class="modal-head">
-      <h3 data-i18n="srcTitle">标准规范与视觉素材说明</h3>
+      <h3 data-i18n="srcTitle">标准规范与公开数据说明</h3>
       <button type="button" class="icon-btn" id="src-close" aria-label="Close">×</button>
     </div>
     <div class="source-list" id="source-list"></div>
