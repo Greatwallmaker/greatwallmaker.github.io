@@ -271,11 +271,11 @@ a { color: inherit; }
 .hs-btn:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
 
 .map-workspace {
-  display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 0.85fr);
-  min-height: 540px;
+  display: grid; grid-template-columns: minmax(0, 1.48fr) minmax(0, 1.02fr);
+  min-height: 600px;
 }
 .map-canvas-wrap { position: relative; min-width: 0; background: #eef2f6; }
-#gw-leaflet-map { width: 100%; height: 540px; z-index: 1; }
+#gw-leaflet-map { width: 100%; height: 600px; z-index: 1; }
 #gw-leaflet-map.gaode-soft .leaflet-tile-pane { filter: grayscale(0.58) brightness(1.04) contrast(0.92); }
 #gw-leaflet-map.offline-grid {
   background-color: #f8fafc;
@@ -306,9 +306,48 @@ a { color: inherit; }
 .lg-mask-note { margin-top: 6px; padding-top: 5px; border-top: 1px dashed var(--border); color: var(--ink-muted); font-size: 11px; }
 
 .map-inspector {
-  border-left: 1px solid var(--border); padding: 18px;
-  background: #fff; overflow-y: auto; max-height: 540px; min-width: 0;
+  border-left: 1px solid var(--border); padding: 16px 18px;
+  background: #fff; overflow-y: auto; max-height: 600px; min-width: 0;
 }
+.ev-section { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 12px; }
+.ev-sec-lbl { display: block; font-size: 12px; font-weight: 700; color: var(--ink-soft); margin-bottom: 6px; }
+.ev-loading, .ev-static-note { font-size: 12.5px; color: var(--ink-muted); background: var(--bg-soft); padding: 10px 12px; border-radius: 9px; border: 1px dashed var(--border-strong); }
+
+.ev-micro-pills { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.ms-pill {
+  border: 1px solid var(--border-strong); background: #fff; color: var(--ink-soft);
+  padding: 3px 8px; border-radius: 6px; font: 600 11.5px/1.2 var(--mono); cursor: pointer;
+}
+.ms-pill:hover { border-color: var(--teal); color: var(--teal); }
+.ms-pill.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+.ev-more { font: 600 11px/1 var(--mono); color: var(--ink-muted); }
+
+.ev-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ev-thumb {
+  margin: 0; border: 1px solid var(--border); border-radius: 9px; overflow: hidden;
+  background: var(--bg-soft); cursor: pointer; transition: border-color 0.16s, transform 0.16s;
+}
+.ev-thumb:hover { border-color: var(--teal); transform: translateY(-1px); }
+.ev-thumb.is-wide { grid-column: 1 / -1; }
+.ev-thumb img { width: 100%; height: 104px; object-fit: cover; display: block; background: #0f172a; }
+.ev-thumb.is-wide img { height: auto; max-height: 150px; object-fit: contain; background: #fff; }
+.ev-thumb figcaption { padding: 5px 8px; display: flex; flex-direction: column; line-height: 1.3; }
+.ev-thumb figcaption strong { font-size: 11.5px; color: var(--ink); }
+.ev-thumb figcaption span { font: 500 10.5px/1.2 var(--mono); color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.ev-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.em-box {
+  background: var(--bg-soft); border: 1px solid var(--border); border-radius: 8px;
+  padding: 6px 6px; text-align: center;
+}
+.em-box.lid { background: var(--blue-soft); border-color: #bfdbfe; }
+.em-box span { display: block; font-size: 10.5px; color: var(--ink-muted); }
+.em-box strong { display: block; font: 700 12.5px/1.25 var(--mono); color: var(--ink); margin-top: 2px; }
+.em-box.lid strong { color: var(--blue); }
+
+.ev-note-box { background: var(--teal-soft); border: 1px solid #99f6e4; border-radius: 9px; padding: 9px 11px; }
+.ev-note-box p { margin: 4px 0 0; font-size: 12.4px; color: var(--ink); line-height: 1.55; }
+.ev-note-box code { font: 700 11px/1 var(--mono); background: #fff; padding: 1px 5px; border-radius: 4px; color: var(--teal); margin-right: 4px; }
 .ins-empty h4 { margin: 8px 0 6px; font: 700 16px/1.35 var(--sans); }
 .ins-empty p { margin: 0 0 14px; font-size: 13.3px; color: var(--ink-soft); line-height: 1.6; }
 .ins-quick-title { font-size: 12.5px; font-weight: 700; color: var(--ink-muted); margin-bottom: 8px; }

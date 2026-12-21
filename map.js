@@ -138,6 +138,10 @@ function createMapController() {
     loaded: false,
     records: [],
     selectedRec: null,
+    selectedEvidence: null,
+    selectedMicroIdx: -1, // -1 = whole official section overview, >=0 = specific 200m micro-segment
+    evidenceCache: new Map(),
+    apiAvailable: null,
     map: null,
     canvasRenderer: null,
     tileGroup: null,
@@ -379,14 +383,59 @@ function createMapController() {
     }).addTo(mState.map);
   }
 
+  function openPhotoLightbox(title, tag, url, caption) {
+    const dlg = $("#lightbox");
+    if (!dlg) return;
+    $("#lb-tag").textContent = tag || "REAL EVIDENCE";
+    $("#lb-title").textContent = title || "";
+    $("#lb-img").src = url;
+    $("#lb-img").alt = title || "";
+    $("#lb-cap").textContent = caption || "";
+    if (!dlg.open) dlg.showModal();
+  }
+
+  async function loadSegmentEvidence(crcCode) {
+    if (mState.apiAvailable === false) return null;
+    if (mState.evidenceCache.has(crcCode)) return mState.evidenceCache.get(crcCode);
+    try {
+      const resp = await fetch(`api/segment/${encodeURIComponent(crcCode)}`);
+      if (!resp.ok) {
+        if (resp.status === 404) mState.apiAvailable = false;
+        return null;
+      }
+      const ctype = resp.headers.get("content-type") || "";
+      if (!ctype.includes("application/json")) {
+        mState.apiAvailable = false;
+        return null;
+      }
+      const data = await resp.json();
+      mState.apiAvailable = true;
+      mState.evidenceCache.set(crcCode, data);
+      return data;
+    } catch {
+      mState.apiAvailable = false;
+      return null;
+    }
+  }
+
   function selectSegment(rec, zoomTo = false) {
     mState.selectedRec = rec;
+    mState.selectedMicroIdx = -1;
+    mState.selectedEvidence = mState.evidenceCache.get(rec.id) || null;
     drawHighlight(rec);
     if (zoomTo && mState.map) {
       const pts = getCoords(rec).flat();
       if (pts.length) mState.map.fitBounds(L.latLngBounds(pts), { padding: [60, 60], maxZoom: 13 });
     }
     renderInspector();
+    if (!mState.selectedEvidence && mState.apiAvailable !== false) {
+      loadSegmentEvidence(rec.id).then(ev => {
+        if (mState.selectedRec && mState.selectedRec.id === rec.id) {
+          mState.selectedEvidence = ev;
+          renderInspector();
+        }
+      });
+    }
   }
 
   function renderLegend() {
@@ -451,13 +500,92 @@ function createMapController() {
     }
 
     const tier = TIER_INFO[rec.tr] || TIER_INFO[0];
+    const ev = mState.selectedEvidence;
+    const activeMicro = (ev && mState.selectedMicroIdx >= 0 && ev.micros?.[mState.selectedMicroIdx]) ? ev.micros[mState.selectedMicroIdx] : null;
+    const probsToShow = activeMicro ? activeMicro.p : rec.p;
+    const uncertsToShow = activeMicro ? activeMicro.u : null;
+    const domLabel = activeMicro ? (activeMicro.dom || rec.dm) : rec.dm;
+    const domProb = activeMicro ? activeMicro.dp : rec.dp;
+
+    // Build real evidence section (Environment + 3D LiDAR + W80 Chinese visual note + Real Photos + Micro switcher)
+    let evidenceHtml = "";
+    if (mState.apiAvailable === false) {
+      evidenceHtml = `<div class="ev-static-note">${mState.lang === "zh"
+        ? "当前为公网纯静态浏览模式；通过本机局域网服务访问可实时调阅每段对应的地面小站、无人机、卫星与 3D LiDAR 原始实景数据。"
+        : "Public static mode: open via local LAN server to inspect raw ground, UAV, satellite imagery & 3D LiDAR records per section."}</div>`;
+    } else if (!ev) {
+      evidenceHtml = `<div class="ev-loading">${mState.lang === "zh" ? "正在调取该段实景照片与地形/LiDAR 原始数据..." : "Loading raw multimodal imagery & terrain data..."}</div>`;
+    } else if (ev.found) {
+      const envObj = activeMicro ? {
+        elev_m: activeMicro.env.elev, slope_deg: activeMicro.env.slope,
+        prec_mm: activeMicro.env.prec, ndvi: activeMicro.env.ndvi
+      } : ev.env;
+      const lidarObj = activeMicro ? activeMicro.lidar : ev.lidar;
+      const imgs = activeMicro ? activeMicro.imgs : ev.gallery;
+      const notes = activeMicro && activeMicro.lidar?.note
+        ? [{ micro_id: activeMicro.id, note: activeMicro.lidar.note }]
+        : (ev.w80_notes || []);
+
+      const microBar = ev.micros && ev.micros.length > 1 ? `
+        <div class="ev-micro-bar">
+          <span class="ev-sec-lbl">${mState.lang === "zh" ? `200m 微段细分 (${ev.micros.length} 段)：` : `200m Micro-Segments (${ev.micros.length}):`}</span>
+          <div class="ev-micro-pills">
+            <button type="button" class="ms-pill ${mState.selectedMicroIdx === -1 ? "active" : ""}" data-midx="-1">${mState.lang === "zh" ? "全段汇总" : "All"}</button>
+            ${ev.micros.slice(0, 18).map((mm, idx) => `
+              <button type="button" class="ms-pill ${mState.selectedMicroIdx === idx ? "active" : ""}" data-midx="${idx}">${mm.id.replace(`${rec.id}_`, "")}</button>
+            `).join("")}
+            ${ev.micros.length > 18 ? `<span class="ev-more">+${ev.micros.length - 18}</span>` : ""}
+          </div>
+        </div>` : "";
+
+      const envGrid = (envObj && (envObj.elev_m != null || envObj.prec_mm != null)) ? `
+        <div class="ev-metrics">
+          ${envObj.elev_m != null ? `<div class="em-box"><span>${mState.lang === "zh" ? "海拔" : "Elev"}</span><strong>${envObj.elev_m} m</strong></div>` : ""}
+          ${envObj.slope_deg != null ? `<div class="em-box"><span>${mState.lang === "zh" ? "坡度" : "Slope"}</span><strong>${envObj.slope_deg}°</strong></div>` : ""}
+          ${envObj.prec_mm != null ? `<div class="em-box"><span>${mState.lang === "zh" ? "年降水" : "Precip"}</span><strong>${envObj.prec_mm} mm</strong></div>` : ""}
+          ${envObj.ndvi != null ? `<div class="em-box"><span>NDVI</span><strong>${envObj.ndvi}</strong></div>` : ""}
+        </div>` : "";
+
+      const lidarGrid = lidarObj ? `
+        <div class="ev-lidar-box">
+          <span class="ev-sec-lbl">${mState.lang === "zh" ? "机载 3D LiDAR 实测几何断面" : "Objective 3D LiDAR Geometry"}</span>
+          <div class="ev-metrics">
+            <div class="em-box lid"><span>h_p50</span><strong>${lidarObj.h_p50 ?? "—"} m</strong></div>
+            <div class="em-box lid"><span>h_p10</span><strong>${lidarObj.h_p10 ?? "—"} m</strong></div>
+            <div class="em-box lid"><span>${mState.lang === "zh" ? "自然缺口" : "Gap"}</span><strong>${lidarObj.nat_gap != null ? (lidarObj.nat_gap * 100).toFixed(1) + "%" : "—"}</strong></div>
+            <div class="em-box lid"><span>${mState.lang === "zh" ? "墙顶冠层" : "Canopy"}</span><strong>${lidarObj.canopy != null ? (lidarObj.canopy * 100).toFixed(1) + "%" : "—"}</strong></div>
+          </div>
+        </div>` : "";
+
+      const noteBlock = notes.length ? `
+        <div class="ev-note-box">
+          <span class="ev-sec-lbl">${mState.lang === "zh" ? "专家级 5 视角视觉诊断依据（Neon XHigh 终审）" : "5-View Adjudicated Diagnosis Note"}</span>
+          ${notes.slice(0, 2).map(n => `<p><code>${n.micro_id.slice(-4)}</code> ${n.note}</p>`).join("")}
+        </div>` : "";
+
+      const imgBlock = imgs && imgs.length ? `
+        <div class="ev-gallery-wrap">
+          <span class="ev-sec-lbl">${mState.lang === "zh" ? `原始多模态实景影像（${imgs.length} 张 · 点击放大）` : `Raw Multimodal Evidence (${imgs.length} · Click to Zoom)`}</span>
+          <div class="ev-gallery">
+            ${imgs.map((im, i) => `
+              <figure class="ev-thumb ${im.full ? "is-wide" : ""}" data-eimg="${i}" tabindex="0">
+                <img src="${im.url}" alt="${im.label}" loading="lazy">
+                <figcaption><strong>${im.label}</strong><span>${im.sub}</span></figcaption>
+              </figure>
+            `).join("")}
+          </div>
+        </div>` : `<div class="ev-static-note">${mState.lang === "zh" ? "该段暂无本地缓存实景图（属于无图/山险段）。" : "No local cached imagery for this section."}</div>`;
+
+      evidenceHtml = `${microBar}${imgBlock}${lidarGrid}${noteBlock}${envGrid}`;
+    }
+
     panel.innerHTML = `
       <div class="ins-head">
         <div>
           <span class="ins-tier" style="background:${tier.color}18;color:${tier.color};border-color:${tier.color}44">${T(tier)}</span>
           <h4>${rec.nm}</h4>
           <div class="ins-sub">${rec.pv} · ${rec.ct} · ${rec.dy || "明"} · ${rec.mt} · ${rec.km.toFixed(2)} km${rec.gr ? ` · 官方 ${rec.gr} 级` : ""}</div>
-          <div class="ins-code">cRCODE: ${rec.id} (${rec.nv}/${rec.nt} 微段有图)</div>
+          <div class="ins-code">${activeMicro ? `微段: ${activeMicro.id} (${activeMicro.len_m} m)` : `cRCODE: ${rec.id} (${rec.nv}/${rec.nt} 微段有图)`}</div>
         </div>
         <div class="ins-head-btns">
           <button type="button" class="btn-sm" id="ins-zoom">${mState.lang === "zh" ? "定位" : "Zoom"}</button>
@@ -466,11 +594,12 @@ function createMapController() {
       </div>
       <div class="ins-dom">
         <span>${mState.lang === "zh" ? "主导病害：" : "Dominant: "}</span>
-        <strong>${rec.dm}${rec.dp != null ? ` (${(rec.dp * 100).toFixed(1)}%)` : ""}</strong>
+        <strong>${domLabel}${domProb != null ? ` (${(domProb * 100).toFixed(1)}%)` : ""}</strong>
       </div>
       <div class="ins-bars">
         ${P_CODES.map((code, i) => {
-          const val = rec.p[i];
+          const val = probsToShow[i];
+          const unc = uncertsToShow ? uncertsToShow[i] : null;
           const isCur = mState.layer === code;
           if (val == null) {
             return `
@@ -482,7 +611,7 @@ function createMapController() {
           }
           const col = probColor(val);
           return `
-            <div class="ib-row ${isCur ? "cur" : ""}" data-pick="${code}">
+            <div class="ib-row ${isCur ? "cur" : ""}" data-pick="${code}" title="${unc != null ? `±${(unc * 100).toFixed(1)}%` : ""}">
               <span class="ib-lbl">${T(P_LABELS[code])}</span>
               <div class="ib-track"><div class="ib-fill" style="width:${(val * 100).toFixed(1)}%;background:${col}"></div></div>
               <span class="ib-val" style="color:${col}">${(val * 100).toFixed(0)}%</span>
@@ -490,11 +619,14 @@ function createMapController() {
           `;
         }).join("")}
       </div>
+      <div class="ev-section">${evidenceHtml}</div>
     `;
 
     $("#ins-zoom").onclick = () => selectSegment(rec, true);
     $("#ins-clear").onclick = () => {
       mState.selectedRec = null;
+      mState.selectedEvidence = null;
+      mState.selectedMicroIdx = -1;
       if (mState.highlightLayer && mState.map) { mState.map.removeLayer(mState.highlightLayer); mState.highlightLayer = null; }
       renderInspector();
     };
@@ -504,6 +636,19 @@ function createMapController() {
       refreshStyles();
       renderLegend();
       renderInspector();
+    });
+    $$(".ms-pill", panel).forEach(btn => btn.onclick = () => {
+      mState.selectedMicroIdx = Number(btn.dataset.midx);
+      renderInspector();
+    });
+    const curImgs = activeMicro ? activeMicro.imgs : (ev?.gallery || []);
+    $$(".ev-thumb", panel).forEach(fig => {
+      const show = () => {
+        const im = curImgs[Number(fig.dataset.eimg)];
+        if (im) openPhotoLightbox(`${rec.nm} · ${im.label}`, im.sub, im.url, `${rec.pv} · ${rec.ct} · ${rec.mt} · ${domLabel}`);
+      };
+      fig.onclick = show;
+      fig.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); show(); } };
     });
   }
 
